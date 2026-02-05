@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shawarma Way - Digital Order</title>
+    <style>
+        :root { --primary: #f39c12; --dark: #121212; --card: #1e1e1e; --text: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--dark); color: var(--text); margin: 0; padding: 15px; padding-bottom: 120px; }
+        .container { max-width: 600px; margin: auto; }
+        header { text-align: center; padding: 20px 0; border-bottom: 2px solid var(--primary); margin-bottom: 20px; }
+        h1 { color: var(--primary); margin: 0; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .section-header { background: var(--primary); color: #000; padding: 10px; margin-top: 25px; border-radius: 5px; font-weight: bold; text-align: center; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: var(--card); border-radius: 8px; overflow: hidden; }
+        th { font-size: 0.7em; padding: 10px 5px; color: var(--primary); text-transform: uppercase; border-bottom: 1px solid #333; }
+        td { padding: 12px 5px; border-bottom: 1px solid #2a2a2a; }
+        
+        .item-name { font-weight: 500; font-size: 0.9em; width: 45%; padding-left: 10px; }
+        .qty-input { width: 45px; background: #333; border: 1px solid #444; color: white; padding: 6px; border-radius: 4px; text-align: center; }
+        .qty-input:focus { border-color: var(--primary); outline: none; }
+        
+        .cart-footer { position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a1a; padding: 15px; border-top: 3px solid var(--primary); text-align: center; z-index: 100; }
+        .total-display { margin-bottom: 10px; font-size: 1.1em; font-weight: bold; color: var(--primary); }
+        .order-btn { background: #25D366; color: white; border: none; padding: 12px 30px; font-size: 1.1em; font-weight: bold; border-radius: 50px; cursor: pointer; width: 90%; max-width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>SHAWARMA WAY</h1>
+        <p style="margin:5px 0; font-size: 0.9em; opacity: 0.8;">Select items & click Order via WhatsApp</p>
+    </header>
+
+    <div class="section-header">SHAWARMA VARIETIES</div>
+    <table>
+        <thead><tr><th>Item Name</th><th>6"</th><th>8"</th><th>Rumali</th></tr></thead>
+        <tbody id="shawarma-body"></tbody>
+    </table>
+
+    <div class="section-header">CHICKEN HEALTH SALADS</div>
+    <table>
+        <thead><tr><th>Item Name</th><th>Price</th><th>Qty</th></tr></thead>
+        <tbody id="salad-body"></tbody>
+    </table>
+
+    <div class="section-header">SHAWARMA PLATTERS</div>
+    <table>
+        <thead><tr><th>Item Name</th><th>Price</th><th>Qty</th></tr></thead>
+        <tbody id="platter-body"></tbody>
+    </table>
+
+    <div class="section-header">FRIES</div>
+    <table>
+        <thead><tr><th>Item Name</th><th>Veg</th><th>Non-Veg</th></tr></thead>
+        <tbody id="fries-body"></tbody>
+    </table>
+</div>
+
+<div class="cart-footer">
+    <div class="total-display">Current Total: ₹<span id="live-total">0</span></div>
+    <button class="order-btn" onclick="sendWhatsApp()">Send Order to WhatsApp 🛒</button>
+</div>
+
+<script>
+    const menu = {
+        shawarma: [
+            { n: "Classic", p6: 70, p8: 100, pr: 120 },
+            { n: "Veg Falafeel", p6: 70, p8: 100, pr: 120 },
+            { n: "Arabic Special", p6: 100, p8: 130, pr: 140 },
+            { n: "Makhani", p6: 80, p8: 120, pr: 130 },
+            { n: "Peri Peri", p6: 80, p8: 120, pr: 130 },
+            { n: "Cheese", p6: 100, p8: 140, pr: 150 },
+            { n: "Chipotle", p6: 90, p8: 120, pr: 130 },
+            { n: "Tikka", p6: 90, p8: 130, pr: 140 },
+            { n: "Tandoori", p6: 90, p8: 130, pr: 140 },
+            { n: "Cheese Chipotle", p6: 110, p8: 150, pr: 160 },
+            { n: "Spicy", p6: 100, p8: 140, pr: 150 },
+            { n: "Double Cheese", p6: 120, p8: 150, pr: 160 },
+            { n: "Shawarma Way Special", p6: 120, p8: 160, pr: 170 },
+            { n: "Mexican", p6: 120, p8: 160, pr: 170 },
+            { n: "Fiery Extra Hot", p6: 120, p8: 160, pr: 170 },
+            { n: "Tangy", p6: 90, p8: 130, pr: 140 },
+            { n: "BBQ", p6: 110, p8: 140, pr: 150 },
+            { n: "Cheese Burst", p6: 130, p8: 160, pr: 170 },
+            { n: "Cheesy Fusion", p6: 140, p8: 180, pr: 190 },
+            { n: "Loaded Only Chicken", p6: 140, p8: 180, pr: 190 },
+            { n: "Chilly Garlic Cheese", p6: 110, p8: 150, pr: 160 }
+        ],
+        salads: [
+            { n: "Diet Salad", p: 150 }, { n: "Classic Salad", p: 160 }, { n: "Hummus Chicken", p: 200 },
+            { n: "Mexican Salad", p: 170 }, { n: "Peri Salad", p: 170 }, { n: "Arabic Salad", p: 170 },
+            { n: "Shawarma Way Salad", p: 180 }, { n: "BBQ Salad", p: 180 }, { n: "Chipotle Cheese Salad", p: 200 },
+            { n: "Chipotle Salad", p: 190 }, { n: "Double Cheese Salad", p: 200 }, { n: "Tandoori Salad", p: 190 },
+            { n: "180G Chicken Protein Salad", p: 180 }
+        ],
+        platters: [
+            { n: "Hummus Chi. Platter", p: 260 }, { n: "Arabic Platter", p: 240 }, { n: "Turkish Zaatar Platter", p: 290 },
+            { n: "Peri Peri Platter", p: 270 }, { n: "Cheese Chipotle Platter", p: 270 }, { n: "Mexican Platter", p: 290 },
+            { n: "Shawarma Way Special Platter", p: 290 }, { n: "BBQ Platter", p: 290 }, { n: "Double Cheese Platter", p: 290 },
+            { n: "Tandoori Platter", p: 290 }, { n: "Tikka Platter", p: 290 }, { n: "Butter Cheese Chicken Platter", p: 290 },
+            { n: "Chicken Tangy Platter", p: 290 }
+        ],
+        fries: [
+            { n: "Salted Fries", v: 70, nv: 130 }, { n: "Peri Peri Fries", v: 90, nv: 140 },
+            { n: "Cheesy Fries", v: 130, nv: 170 }, { n: "Mexican Fries", v: 140, nv: 150 },
+            { n: "BBQ Fries", v: 140, nv: 180 }, { n: "Cheese Chipotle Fries", v: 150, nv: 190 },
+            { n: "Shawarma Way Fries", v: 150, nv: 190 }, { n: "Tangy Fries", v: 150, nv: 190 },
+            { n: "Overloaded Fries", v: 170, nv: 200 }
+        ]
+    };
+
+    function render() {
+        const sBody = document.getElementById('shawarma-body');
+        menu.shawarma.forEach(i => {
+            sBody.innerHTML += `<tr><td class="item-name">${i.n}</td>
+                <td><input type="number" class="qty-input" data-n="${i.n} (6\")" data-p="${i.p6}" oninput="calcTotal()"></td>
+                <td><input type="number" class="qty-input" data-n="${i.n} (8\")" data-p="${i.p8}" oninput="calcTotal()"></td>
+                <td><input type="number" class="qty-input" data-n="${i.n} (Rumali)" data-p="${i.pr}" oninput="calcTotal()"></td></tr>`;
+        });
+
+        const saladBody = document.getElementById('salad-body');
+        menu.salads.forEach(i => {
+            saladBody.innerHTML += `<tr><td class="item-name">${i.n}</td><td>₹${i.p}</td>
+                <td><input type="number" class="qty-input" data-n="${i.n}" data-p="${i.p}" oninput="calcTotal()"></td></tr>`;
+        });
+
+        const platBody = document.getElementById('platter-body');
+        menu.platters.forEach(i => {
+            platBody.innerHTML += `<tr><td class="item-name">${i.n}</td><td>₹${i.p}</td>
+                <td><input type="number" class="qty-input" data-n="${i.n}" data-p="${i.p}" oninput="calcTotal()"></td></tr>`;
+        });
+
+        const fBody = document.getElementById('fries-body');
+        menu.fries.forEach(i => {
+            fBody.innerHTML += `<tr><td class="item-name">${i.n}</td>
+                <td><input type="number" class="qty-input" data-n="${i.n} (Veg)" data-p="${i.v}" placeholder="V" oninput="calcTotal()"></td>
+                <td><input type="number" class="qty-input" data-n="${i.n} (NV)" data-p="${i.nv}" placeholder="NV" oninput="calcTotal()"></td></tr>`;
+        });
+    }
+
+    function calcTotal() {
+        let total = 0;
+        document.querySelectorAll('.qty-input').forEach(input => {
+            if(input.value > 0) total += (input.value * input.getAttribute('data-p'));
+        });
+        document.getElementById('live-total').innerText = total;
+    }
+
+    function sendWhatsApp() {
+        let text = "*NEW ORDER - SHAWARMA WAY*%0A--------------------------%0A";
+        let total = 0;
+        document.querySelectorAll('.qty-input').forEach(input => {
+            if(input.value > 0) {
+                const sub = input.value * input.getAttribute('data-p');
+                total += sub;
+                text += `• ${input.getAttribute('data-n')} x ${input.value} = ₹${sub}%0A`;
+            }
+        });
+
+        if(total === 0) return alert("Please select some items first!");
+
+        text += `--------------------------%0A*Total Bill: ₹${total}*%0A%0APlease confirm my order!`;
+        window.open(`https://wa.me/918433601798?text=${text}`, '_blank');
+    }
+
+    render();
+</script>
+</body>
+</html>
